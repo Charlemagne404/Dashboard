@@ -1138,6 +1138,41 @@ test('passkey hardening removes duplicate credential ids before index sync', asy
   assert.equal(duplicateAfterHardening.security.passkeys.length, 0);
 });
 
+test('new accounts stay private until their owner opts in', async () => {
+  const created = await createVerifiedUser({
+    email: 'quiet.user@example.com',
+    username: 'quiet.user',
+    displayName: 'Quiet User',
+  });
+  assert.equal(created.preferences.profilePublic, false);
+  assert.equal(created.preferences.searchable, false);
+
+  const registerResponse = await request(app)
+    .post('/api/auth/register')
+    .set('Origin', TEST_ORIGIN)
+    .send({
+      email: 'fresh.user@example.com',
+      password: 'Long-enough-passphrase-42',
+      username: 'fresh.user',
+    });
+  assert.equal(registerResponse.status, 201, JSON.stringify(registerResponse.body));
+
+  const directoryResponse = await request(app)
+    .get('/api/auth/public-search')
+    .set('Origin', TEST_ORIGIN);
+  assert.deepEqual(
+    directoryResponse.body.results.filter((entry) => /^(quiet|fresh)\.user$/.test(entry.username)),
+    []
+  );
+
+  for (const username of ['quiet.user', 'fresh.user']) {
+    const response = await request(app)
+      .get(`/api/auth/public/${username}`)
+      .set('Origin', TEST_ORIGIN);
+    assert.equal(response.status, 404);
+  }
+});
+
 test('public profile directory and direct profile lookup only expose public accounts', async () => {
   const publicUser = await createVerifiedUser({
     email: 'public.user@example.com',

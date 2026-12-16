@@ -230,8 +230,8 @@ const userSchema = new mongoose.Schema(
       },
     },
     preferences: {
-      profilePublic: { type: Boolean, default: true },
-      searchable: { type: Boolean, default: true },
+      profilePublic: { type: Boolean, default: false },
+      searchable: { type: Boolean, default: false },
       notifications: {
         email: { type: Boolean, default: true },
         sms: { type: Boolean, default: false },

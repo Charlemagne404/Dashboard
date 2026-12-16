@@ -3685,10 +3685,10 @@ const normalizePreferences = (incoming = {}, current = {}) => {
   return {
     profilePublic: hasOwn(incoming, 'profilePublic')
       ? Boolean(incoming.profilePublic)
-      : Boolean(hasOwn(source, 'profilePublic') ? source.profilePublic : true),
+      : Boolean(hasOwn(source, 'profilePublic') ? source.profilePublic : false),
     searchable: hasOwn(incoming, 'searchable')
       ? Boolean(incoming.searchable)
-      : Boolean(hasOwn(source, 'searchable') ? source.searchable : true),
+      : Boolean(hasOwn(source, 'searchable') ? source.searchable : false),
     notifications: {
       email: hasOwn(incomingNotifications, 'email')
         ? Boolean(incomingNotifications.email)
@@ -4473,9 +4473,9 @@ const buildUserPayload = (user) => {
     authority,
     preferences: {
       profilePublic: Boolean(
-        hasOwn(user.preferences || {}, 'profilePublic') ? user.preferences?.profilePublic : true
+        hasOwn(user.preferences || {}, 'profilePublic') ? user.preferences?.profilePublic : false
       ),
-      searchable: Boolean(hasOwn(user.preferences || {}, 'searchable') ? user.preferences?.searchable : true),
+      searchable: Boolean(hasOwn(user.preferences || {}, 'searchable') ? user.preferences?.searchable : false),
       notifications: {
         email: Boolean(
           hasOwn(user.preferences?.notifications || {}, 'email')
